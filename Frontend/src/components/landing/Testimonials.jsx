@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Quote, Star } from "lucide-react";
-import "../../styles/testimonials.css";
+import "../../styles/Testimonials.css";
 
 const testimonials = [
   {

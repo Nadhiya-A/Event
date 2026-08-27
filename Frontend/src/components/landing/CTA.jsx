@@ -9,7 +9,7 @@ import {
   Star,
 } from "lucide-react";
 
-import "../../styles/cta.css";
+import "../../styles/CTA.css";
 
 function CTA() {
   return (
