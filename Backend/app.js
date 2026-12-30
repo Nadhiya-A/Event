@@ -11,10 +11,26 @@ const eventRoutes = require("./routes/eventRoutes");
 var app = express();
 
 // --- 1. CORE CORS GUARD HOOK (Must be first to prevent browser blocks) ---
-app.use(cors({
-  origin: process.env.CLIENT_URL,
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  process.env.CLIENT_URL
+].filter(Boolean);
+
+const corsOptions = {
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
   credentials: true,
-}));
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+};
+
+app.use(cors(corsOptions));
 
 // --- 2. STANDARD EXPRESS MIDDLEWARE ---
 app.use(logger('dev'));
