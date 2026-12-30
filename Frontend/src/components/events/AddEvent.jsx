@@ -67,8 +67,10 @@ function AddEvent() {
     try {
       const token = localStorage.getItem("app_token");
 
-      const response = await fetch(
-        "http://localhost:3000/api/events",
+     const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+
+const response = await fetch(
+  `${API_URL}/events`,
         {
           method: "POST",
           headers: {
