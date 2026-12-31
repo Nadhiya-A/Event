@@ -26,8 +26,10 @@ const fetchEvents = async () => {
   try {
     const token = localStorage.getItem("app_token");
 
-    const res = await fetch(
-      "http://localhost:3000/api/events",
+   const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+
+const res = await fetch(
+  `${API_URL}/events`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -146,44 +148,82 @@ e=>new Date(e.eventDate)>new Date()
 
         </thead>
 <tbody>
-  {filteredEvents.map((event) => (
-    <tr
-      key={event._id}
-      ref={(el) => (rowRefs.current[event._id] = el)}
-    >
-      <td>{event.eventName}</td>
+  {filteredEvents.length === 0 ? (
+    <tr>
+      <td
+        colSpan={currentUser?.role === "admin" ? 5 : 4}
+        className="empty-event-cell"
+      >
+        <div className="empty-state">
+          <div className="empty-icon">📅</div>
 
-      <td>{event.rooms?.[0]?.roomNo || "-"}</td>
+          <h3 className="empty-title">
+            {search
+              ? "No events found"
+              : currentUser?.role === "admin"
+                ? "No events yet"
+                : "No events available"}
+          </h3>
 
-      <td>{new Date(event.eventDate).toLocaleDateString()}</td>
+          <p className="empty-text">
+            {search
+              ? "Try another search keyword."
+              : currentUser?.role === "admin"
+                ? "You haven't created any events yet. Start by creating your first event and bring your plans to life."
+                : "There are no events available right now. Check back soon for upcoming events."}
+          </p>
 
-      <td>{event.rooms?.[0]?.capacity || "-"}</td>
-
-      {currentUser?.role === "admin" && (
-        <td className="actions">
-          <button
-            className="edit-btn"
-            onClick={() => {
-              setSelectedEvent(event);
-              setEditModal(true);
-            }}
-          >
-            ✏️ Edit
-          </button>
-
-          <button
-            className="delete-btn"
-            onClick={() => {
-              setSelectedEvent(event);
-              setDeleteModal(true);
-            }}
-          >
-            🗑 Delete
-          </button>
-        </td>
-      )}
+          {!search && currentUser?.role === "admin" && (
+            <button
+              className="add-event-btn empty-event-btn"
+              onClick={() => setShowModal(true)}
+            >
+              + Create Your First Event
+            </button>
+          )}
+        </div>
+      </td>
     </tr>
-  ))}
+  ) : (
+    filteredEvents.map((event) => (
+      <tr
+        key={event._id}
+        ref={(el) => (rowRefs.current[event._id] = el)}
+      >
+        <td>{event.eventName}</td>
+
+        <td>{event.rooms?.[0]?.roomNo || "-"}</td>
+
+        <td>{new Date(event.eventDate).toLocaleDateString()}</td>
+
+        <td>{event.rooms?.[0]?.capacity || "-"}</td>
+
+        {currentUser?.role === "admin" && (
+          <td className="actions">
+            <button
+              className="edit-btn"
+              onClick={() => {
+                setSelectedEvent(event);
+                setEditModal(true);
+              }}
+            >
+              ✏️ Edit
+            </button>
+
+            <button
+              className="delete-btn"
+              onClick={() => {
+                setSelectedEvent(event);
+                setDeleteModal(true);
+              }}
+            >
+              🗑 Delete
+            </button>
+          </td>
+        )}
+      </tr>
+    ))
+  )}
 </tbody>
  
 
